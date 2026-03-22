@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matematyka Zosi ⚔️✨</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+    :root {
+      --pink:   #ff4fa3;
+      --violet: #a855f7;
+      --cyan:   #22d3ee;
+      --gold:   #fbbf24;
+      --dark:   #0f0720;
+      --card:   rgba(255,255,255,0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #fff;
+    }
+
+    /* ─── starfield ─── */
+    #stars {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    }
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d, 3s) ease-in-out infinite;
+      opacity: .6;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: .2; transform: scale(1); }
+      50%      { opacity: 1;  transform: scale(1.4); }
+    }
+
+    /* ─── layout ─── */
+    #app {
+      position: relative; z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    /* ─── header ─── */
+    header {
+      text-align: center;
+      padding: 1rem 0 .5rem;
+    }
+    .title-main {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--pink), var(--violet), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      line-height: 1.1;
+    }
+    .title-sub {
+      font-size: .95rem;
+      color: rgba(255,255,255,.55);
+      margin-top: .3rem;
+      letter-spacing: .08em;
+    }
+
+    /* ─── character card ─── */
+    .character-wrap {
+      position: relative;
+      width: 180px; height: 220px;
+    }
+    .character-glow {
+      position: absolute; inset: -20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168,85,247,.4) 0%, transparent 70%);
+      animation: pulse-glow 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%,100% { transform: scale(1);   opacity: .7; }
+      50%      { transform: scale(1.1); opacity: 1; }
+    }
+    .character-svg {
+      position: relative; z-index: 1;
+      width: 100%; height: 100%;
+      filter: drop-shadow(0 0 18px rgba(255,79,163,.7));
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+
+    /* ─── score bar ─── */
+    .score-bar {
+      display: flex; gap: 1.2rem;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 999px;
+      padding: .5rem 1.8rem;
+      font-size: .9rem;
+    }
+    .score-item { display: flex; align-items: center; gap: .4rem; }
+    .score-label { color: rgba(255,255,255,.5); }
+    .score-value { font-weight: 900; font-size: 1.1rem; }
+    .score-value.good { color: var(--gold); }
+    .score-value.ok   { color: var(--cyan); }
+
+    /* ─── question card ─── */
+    .question-card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid rgba(255,79,163,.25);
+      border-radius: 1.5rem;
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(168,85,247,.15);
+    }
+    .difficulty-badge {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .2rem .8rem;
+      border-radius: 999px;
+      margin-bottom: .9rem;
+    }
+    .diff-easy   { background: rgba(34,211,238,.15); color: var(--cyan);   border: 1px solid rgba(34,211,238,.3); }
+    .diff-medium { background: rgba(251,191,36,.15);  color: var(--gold);   border: 1px solid rgba(251,191,36,.3); }
+    .diff-hard   { background: rgba(255,79,163,.15);  color: var(--pink);   border: 1px solid rgba(255,79,163,.3); }
+
+    .question-text {
+      font-size: clamp(2rem, 7vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: .04em;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(168,85,247,.6);
+    }
+    .question-hint {
+      font-size: .82rem;
+      color: rgba(255,255,255,.4);
+      margin-top: .4rem;
+    }
+
+    /* ─── answer input ─── */
+    .answer-row {
+      display: flex; gap: .8rem;
+      width: 100%; max-width: 380px;
+    }
+    #answer-input {
+      flex: 1;
+      background: rgba(255,255,255,.08);
+      border: 2px solid rgba(168,85,247,.4);
+      border-radius: .9rem;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+      padding: .6rem 1rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    #answer-input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 16px rgba(255,79,163,.4);
+    }
+    #answer-input::placeholder { color: rgba(255,255,255,.2); }
+
+    .btn-check {
+      background: linear-gradient(135deg, var(--pink), var(--violet));
+      border: none; border-radius: .9rem;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem; font-weight: 900;
+      padding: .6rem 1.2rem;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 4px 20px rgba(255,79,163,.4);
+      white-space: nowrap;
+    }
+    .btn-check:hover  { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,79,163,.55); }
+    .btn-check:active { transform: translateY(0); }
+
+    /* ─── feedback banner ─── */
+    .feedback {
+      width: 100%;
+      border-radius: 1.2rem;
+      padding: 1rem 1.4rem;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: none;
+      animation: slideIn .35s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .feedback.correct {
+      display: block;
+      background: linear-gradient(135deg, rgba(34,211,238,.15), rgba(168,85,247,.15));
+      border: 1px solid rgba(34,211,238,.4);
+      color: #fff;
+    }
+    .feedback.wrong {
+      display: block;
+      background: rgba(255,79,163,.1);
+      border: 1px solid rgba(255,79,163,.3);
+      color: #ffc8e8;
+    }
+    .feedback-emoji { font-size: 1.8rem; display: block; margin-bottom: .3rem; }
+
+    /* ─── next button ─── */
+    .btn-next {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      border: none; border-radius: .9rem;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem; font-weight: 900;
+      padding: .7rem 2rem;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 4px 20px rgba(34,211,238,.3);
+      display: none;
+    }
+    .btn-next.visible { display: block; animation: fadeIn .4s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(34,211,238,.45); }
+
+    /* ─── number pad (mobile friendly) ─── */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .5rem;
+      width: 100%; max-width: 340px;
+    }
+    .numpad-btn {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: .75rem;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.2rem; font-weight: 700;
+      padding: .65rem;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+    .numpad-btn:hover  { background: rgba(168,85,247,.3); transform: scale(1.05); }
+    .numpad-btn:active { transform: scale(.95); }
+    .numpad-btn.special { color: var(--pink); font-size: 1rem; }
+
+    /* ─── progress hearts ─── */
+    .hearts { font-size: 1.4rem; letter-spacing: .15rem; }
+
+    /* ─── level selector ─── */
+    .level-row {
+      display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center;
+    }
+    .level-btn {
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 999px;
+      color: rgba(255,255,255,.6);
+      font-family: 'Nunito', sans-serif;
+      font-size: .82rem; font-weight: 700;
+      padding: .35rem 1rem;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .level-btn.active, .level-btn:hover {
+      background: linear-gradient(135deg, var(--pink), var(--violet));
+      border-color: transparent; color: #fff;
+    }
+
+    /* ─── fireworks canvas ─── */
+    #fireworks {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 9999;
+    }
+
+    /* ─── shake animation ─── */
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX( 8px); }
+      60%      { transform: translateX(-5px); }
+      80%      { transform: translateX( 5px); }
+    }
+    .shake { animation: shake .4s ease; }
+
+    /* ─── sword slash overlay ─── */
+    .slash-overlay {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 998;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .slash-line {
+      width: 0; height: 4px;
+      background: linear-gradient(90deg, transparent, var(--pink), var(--cyan), transparent);
+      border-radius: 2px;
+      box-shadow: 0 0 16px var(--pink);
+      animation: slash-anim .5s ease-out forwards;
+    }
+    @keyframes slash-anim {
+      0%   { width: 0; opacity: 1; transform: rotate(-20deg) scaleX(0); }
+      50%  { width: 80vw; opacity: 1; }
+      100% { width: 80vw; opacity: 0; transform: rotate(-20deg) scaleX(1); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- starfield -->
+<div id="stars"></div>
+
+<!-- fireworks canvas -->
+<canvas id="fireworks"></canvas>
+
+<!-- sword slash overlay -->
+<div class="slash-overlay" id="slash-overlay"></div>
+
+<div id="app">
+
+  <header>
+    <div class="title-main">⚔️ Matematyka Zosi ✨</div>
+    <div class="title-sub">K-pop Łowczyni Demonów</div>
+  </header>
+
+  <!-- character -->
+  <div class="character-wrap">
+    <div class="character-glow"></div>
+    <svg class="character-svg" viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg">
+      <!-- body/robe -->
+      <ellipse cx="90" cy="190" rx="52" ry="28" fill="#1a0a2e" opacity=".6"/>
+      <path d="M55 140 Q60 210 90 215 Q120 210 125 140 Q115 155 90 158 Q65 155 55 140Z"
+            fill="#6b21a8"/>
+      <!-- skirt sparkles -->
+      <circle cx="70" cy="180" r="2.5" fill="#f0abfc" opacity=".8"/>
+      <circle cx="110" cy="175" r="2"   fill="#f0abfc" opacity=".7"/>
+      <circle cx="90"  cy="195" r="2"   fill="#a78bfa" opacity=".9"/>
+      <!-- belt/trim -->
+      <rect x="62" y="152" width="56" height="6" rx="3"
+            fill="url(#beltGrad)"/>
+      <!-- torso -->
+      <rect x="67" y="110" width="46" height="42" rx="10"
+            fill="#7c3aed"/>
+      <!-- crop top detail -->
+      <path d="M67 125 Q90 118 113 125" stroke="#f472b6" stroke-width="2" fill="none"/>
+      <!-- arms -->
+      <path d="M67 115 Q45 125 42 145" stroke="#fcd5b0" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <path d="M113 115 Q135 125 138 145" stroke="#fcd5b0" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <!-- hands -->
+      <circle cx="42" cy="147" r="7" fill="#fcd5b0"/>
+      <circle cx="138" cy="147" r="7" fill="#fcd5b0"/>
+      <!-- sword (right hand) -->
+      <line x1="140" y1="142" x2="162" y2="95" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="156" y1="110" x2="168" y2="115" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="140" cy="148" r="5" fill="#fbbf24"/>
+      <!-- sword glow -->
+      <line x1="140" y1="142" x2="162" y2="95" stroke="#a5f3fc" stroke-width="1.5"
+            stroke-linecap="round" opacity=".7"/>
+      <!-- neck -->
+      <rect x="83" y="96" width="14" height="16" rx="6" fill="#fcd5b0"/>
+      <!-- head -->
+      <ellipse cx="90" cy="82" rx="30" ry="33" fill="#fcd5b0"/>
+      <!-- hair back layer -->
+      <ellipse cx="90" cy="72" rx="32" ry="30" fill="#1c0a3b"/>
+      <!-- hair front (long) -->
+      <path d="M60 72 Q52 120 58 155" stroke="#2e0a6e" stroke-width="12"
+            stroke-linecap="round" fill="none"/>
+      <path d="M120 72 Q128 120 122 155" stroke="#2e0a6e" stroke-width="12"
+            stroke-linecap="round" fill="none"/>
+      <!-- hair highlights -->
+      <path d="M65 68 Q63 95 66 120" stroke="#7c3aed" stroke-width="4"
+            stroke-linecap="round" fill="none" opacity=".7"/>
+      <path d="M115 68 Q117 95 114 120" stroke="#f472b6" stroke-width="3"
+            stroke-linecap="round" fill="none" opacity=".6"/>
+      <!-- hair top -->
+      <path d="M60 75 Q70 40 90 45 Q110 40 120 75 Q110 60 90 62 Q70 60 60 75Z"
+            fill="#1c0a3b"/>
+      <!-- ears -->
+      <ellipse cx="60" cy="82" rx="7" ry="9" fill="#fcd5b0"/>
+      <ellipse cx="120" cy="82" rx="7" ry="9" fill="#fcd5b0"/>
+      <!-- earrings -->
+      <circle cx="60" cy="90" r="3" fill="#fbbf24"/>
+      <circle cx="120" cy="90" r="3" fill="#fbbf24"/>
+      <!-- eyes -->
+      <ellipse cx="78" cy="82" rx="9" ry="7" fill="#fff"/>
+      <ellipse cx="102" cy="82" rx="9" ry="7" fill="#fff"/>
+      <ellipse cx="78" cy="83" rx="6" ry="5.5" fill="#4c1d95"/>
+      <ellipse cx="102" cy="83" rx="6" ry="5.5" fill="#4c1d95"/>
+      <ellipse cx="78" cy="83" rx="3.5" ry="3.5" fill="#1e0a3c"/>
+      <ellipse cx="102" cy="83" rx="3.5" ry="3.5" fill="#1e0a3c"/>
+      <circle cx="80" cy="81" r="1.5" fill="#fff"/>
+      <circle cx="104" cy="81" r="1.5" fill="#fff"/>
+      <!-- eye shadow pink -->
+      <ellipse cx="78" cy="88" rx="8" ry="3" fill="#f472b6" opacity=".25"/>
+      <ellipse cx="102" cy="88" rx="8" ry="3" fill="#f472b6" opacity=".25"/>
+      <!-- nose -->
+      <circle cx="90" cy="91" r="2" fill="#f4b8a0" opacity=".6"/>
+      <!-- mouth -->
+      <path d="M83 97 Q90 103 97 97" stroke="#e879a0" stroke-width="2.2"
+            stroke-linecap="round" fill="none"/>
+      <!-- blush -->
+      <ellipse cx="69"  cy="92" rx="8" ry="5" fill="#fda4af" opacity=".35"/>
+      <ellipse cx="111" cy="92" rx="8" ry="5" fill="#fda4af" opacity=".35"/>
+      <!-- demon horn (cute small) -->
+      <path d="M78 48 Q74 36 79 32 Q83 38 80 48Z" fill="#f472b6"/>
+      <path d="M102 48 Q106 36 101 32 Q97 38 100 48Z" fill="#a855f7"/>
+      <!-- hair pins / accessories -->
+      <circle cx="68"  cy="58" r="4" fill="#fbbf24"/>
+      <circle cx="112" cy="58" r="4" fill="#fbbf24"/>
+      <text x="66"  y="61" font-size="6" text-anchor="middle" fill="#fff">★</text>
+      <text x="112" y="61" font-size="6" text-anchor="middle" fill="#fff">★</text>
+
+      <defs>
+        <linearGradient id="beltGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%"   stop-color="#f472b6"/>
+          <stop offset="50%"  stop-color="#fbbf24"/>
+          <stop offset="100%" stop-color="#a855f7"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- hearts / lives -->
+  <div class="hearts" id="hearts"></div>
+
+  <!-- score bar -->
+  <div class="score-bar">
+    <div class="score-item">
+      <span class="score-label">⭐ Punkty</span>
+      <span class="score-value good" id="score">0</span>
+    </div>
+    <div class="score-item">
+      <span class="score-label">🔥 Seria</span>
+      <span class="score-value ok" id="streak">0</span>
+    </div>
+    <div class="score-item">
+      <span class="score-label">💎 Poziom</span>
+      <span class="score-value" id="level-display" style="color:var(--violet)">1</span>
+    </div>
+  </div>
+
+  <!-- level selector -->
+  <div class="level-row" id="level-row">
+    <button class="level-btn active" data-level="easy">🌸 Łatwy</button>
+    <button class="level-btn" data-level="medium">⚔️ Średni</button>
+    <button class="level-btn" data-level="hard">💥 Trudny</button>
+  </div>
+
+  <!-- question card -->
+  <div class="question-card">
+    <div class="difficulty-badge diff-easy" id="diff-badge">Łatwy</div>
+    <div class="question-text" id="question-text">Ładowanie...</div>
+    <div class="question-hint" id="question-hint"></div>
+  </div>
+
+  <!-- answer input + check button -->
+  <div class="answer-row">
+    <input id="answer-input" type="number" inputmode="numeric"
+           placeholder="?" autocomplete="off" />
+    <button class="btn-check" id="btn-check" onclick="checkAnswer()">
+      ⚔️ Sprawdź!
+    </button>
+  </div>
+
+  <!-- number pad -->
+  <div class="numpad" id="numpad"></div>
+
+  <!-- feedback -->
+  <div class="feedback" id="feedback">
+    <span class="feedback-emoji" id="feedback-emoji"></span>
+    <span id="feedback-text"></span>
+  </div>
+
+  <!-- next question button -->
+  <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+    Następne zadanie →
+  </button>
+
+</div>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+const LEVELS = {
+  easy:   { label: 'Łatwy',  badge: 'diff-easy',   ops: ['+','-'],      maxN: 10 },
+  medium: { label: 'Średni', badge: 'diff-medium',  ops: ['+','-','×'], maxN: 20 },
+  hard:   { label: 'Trudny', badge: 'diff-hard',    ops: ['+','-','×','÷'], maxN: 50 }
+};
+
+const CORRECT_MSGS = [
+  { emoji: '🎉', text: 'Brawo Zosiu! Jesteś niesamowita!' },
+  { emoji: '⚔️', text: 'Pokonałaś demona! Zosiu, jesteś mistrzynią!' },
+  { emoji: '✨', text: 'Fantastycznie Zosiu! Tak trzymaj!' },
+  { emoji: '🌟', text: 'Wow, super Zosiu! Dobrze Ci idzie!' },
+  { emoji: '💎', text: 'Idealna odpowiedź, Zosiu! Jesteś geniuszem!' },
+  { emoji: '🔥', text: 'Ogień! Zosiu, powalasz swoją wiedzą!' },
+  { emoji: '🌸', text: 'Pięknie Zosiu! Kolejny demon pokonany!' },
+  { emoji: '👑', text: 'Królowa matematyki – Zosia rządzi!' },
+  { emoji: '💫', text: 'Zosiu, twój miecz matematyki jest niezwyciężony!' },
+  { emoji: '🦋', text: 'Cudownie Zosiu! Lecisz jak motyl, kłujesz jak miecz!' },
+];
+
+const WRONG_MSGS = [
+  { emoji: '💪', text: 'Prawie, Zosiu! Jesteś blisko, spróbuj jeszcze raz!' },
+  { emoji: '🌸', text: 'Nie poddawaj się, Zosiu! Raz jeszcze, dasz radę!' },
+  { emoji: '⚡', text: 'Hej Zosiu, demon jeszcze żyje! Spróbuj jeszcze raz!' },
+  { emoji: '✨', text: 'Blisko, blisko! Zosiu, jeden raz jeszcze!' },
+  { emoji: '🎵', text: 'Nie ma obawy Zosiu, każdy K-pop idol ćwiczy do skutku!' },
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let currentLevel = 'easy';
+let currentQuestion = null;
+let score = 0;
+let streak = 0;
+let lives = 3;
+let levelPoints = 0;
+let answered = false;
+
+// ─── STARS ────────────────────────────────────────────────────────────────────
+(function buildStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + .8;
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      width:${size}px; height:${size}px;
+      --d:${(Math.random()*3+1.5).toFixed(1)}s;
+      animation-delay:${(Math.random()*4).toFixed(1)}s;
+    `;
+    container.appendChild(s);
+  }
+})();
+
+// ─── NUMPAD ───────────────────────────────────────────────────────────────────
+(function buildNumpad() {
+  const pad = document.getElementById('numpad');
+  const keys = ['1','2','3','⌫','4','5','6','C','7','8','9','↩','0','00','.',null];
+  keys.forEach(k => {
+    if (k === null) { pad.appendChild(document.createElement('div')); return; }
+    const btn = document.createElement('button');
+    btn.className = 'numpad-btn' + (['⌫','C','↩'].includes(k) ? ' special' : '');
+    btn.textContent = k;
+    btn.addEventListener('click', () => handleNumpad(k));
+    pad.appendChild(btn);
+  });
+})();
+
+function handleNumpad(k) {
+  const inp = document.getElementById('answer-input');
+  if (k === '⌫') { inp.value = inp.value.slice(0,-1); }
+  else if (k === 'C') { inp.value = ''; }
+  else if (k === '↩') { checkAnswer(); }
+  else {
+    if (inp.value.length < 5) inp.value += k;
+  }
+  inp.focus();
+}
+
+// ─── LEVEL BUTTONS ────────────────────────────────────────────────────────────
+document.querySelectorAll('.level-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLevel = btn.dataset.level;
+    nextQuestion();
+  });
+});
+
+// ─── QUESTION GENERATOR ───────────────────────────────────────────────────────
+function generateQuestion() {
+  const cfg = LEVELS[currentLevel];
+  const op  = cfg.ops[Math.floor(Math.random() * cfg.ops.length)];
+  let a, b, answer;
+
+  if (op === '+') {
+    a = rnd(1, cfg.maxN);
+    b = rnd(1, cfg.maxN);
+    answer = a + b;
+  } else if (op === '-') {
+    a = rnd(2, cfg.maxN);
+    b = rnd(1, a);
+    answer = a - b;
+  } else if (op === '×') {
+    a = rnd(2, Math.min(cfg.maxN, 12));
+    b = rnd(2, Math.min(cfg.maxN, 12));
+    answer = a * b;
+  } else { // ÷
+    b      = rnd(2, 12);
+    answer = rnd(1, 10);
+    a      = b * answer;
+  }
+
+  const hints = {
+    '+': 'Ile razem?',
+    '-': 'Ile zostało?',
+    '×': 'Mnożenie – ile razy więcej?',
+    '÷': 'Dzielenie – podziel równo!'
+  };
+
+  return { a, b, op, answer, hint: hints[op] };
+}
+
+function rnd(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// ─── RENDER QUESTION ──────────────────────────────────────────────────────────
+function renderQuestion(q) {
+  const cfg = LEVELS[currentLevel];
+  document.getElementById('diff-badge').className = `difficulty-badge ${cfg.badge}`;
+  document.getElementById('diff-badge').textContent = cfg.label;
+  document.getElementById('question-text').textContent = `${q.a} ${q.op} ${q.b} = ?`;
+  document.getElementById('question-hint').textContent = q.hint;
+}
+
+// ─── HEARTS ───────────────────────────────────────────────────────────────────
+function renderHearts() {
+  const el = document.getElementById('hearts');
+  el.textContent = '💖'.repeat(lives) + '🤍'.repeat(Math.max(0, 3 - lives));
+}
+
+// ─── CHECK ANSWER ─────────────────────────────────────────────────────────────
+function checkAnswer() {
+  if (answered) return;
+  const inp = document.getElementById('answer-input');
+  const val = inp.value.trim();
+  if (val === '') { inp.focus(); return; }
+
+  const userAnswer = parseFloat(val);
+  answered = true;
+
+  if (userAnswer === currentQuestion.answer) {
+    handleCorrect();
+  } else {
+    handleWrong();
+  }
+}
+
+function handleCorrect() {
+  score   += 10 + streak * 2;
+  streak  += 1;
+  levelPoints += 10;
+  updateUI();
+
+  const msg = CORRECT_MSGS[Math.floor(Math.random() * CORRECT_MSGS.length)];
+  showFeedback('correct', msg.emoji, msg.text);
+  launchFireworks();
+  slashEffect();
+  showNextBtn();
+}
+
+function handleWrong() {
+  streak = 0;
+  lives  = Math.max(0, lives - 1);
+  updateUI();
+
+  const msg = WRONG_MSGS[Math.floor(Math.random() * WRONG_MSGS.length)];
+  showFeedback('wrong', msg.emoji, msg.text);
+  shakeInput();
+  // allow retry: don't show next btn, reset answered after shake
+  setTimeout(() => {
+    answered = false;
+    document.getElementById('answer-input').value = '';
+    document.getElementById('answer-input').focus();
+    if (lives === 0) { lives = 3; }
+  }, 1200);
+}
+
+// ─── UI UPDATES ───────────────────────────────────────────────────────────────
+function updateUI() {
+  document.getElementById('score').textContent  = score;
+  document.getElementById('streak').textContent = streak;
+  renderHearts();
+  // level up every 100pts
+  const lvl = Math.floor(score / 100) + 1;
+  document.getElementById('level-display').textContent = lvl;
+}
+
+function showFeedback(type, emoji, text) {
+  const el = document.getElementById('feedback');
+  el.className = `feedback ${type}`;
+  document.getElementById('feedback-emoji').textContent = emoji;
+  document.getElementById('feedback-text').textContent  = text;
+}
+
+function showNextBtn() {
+  const btn = document.getElementById('btn-next');
+  btn.classList.add('visible');
+}
+
+function shakeInput() {
+  const inp = document.getElementById('answer-input');
+  inp.classList.remove('shake');
+  void inp.offsetWidth;
+  inp.classList.add('shake');
+}
+
+// ─── NEXT QUESTION ────────────────────────────────────────────────────────────
+function nextQuestion() {
+  answered = false;
+  currentQuestion = generateQuestion();
+  renderQuestion(currentQuestion);
+
+  document.getElementById('answer-input').value = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('btn-next').classList.remove('visible');
+  document.getElementById('answer-input').focus();
+}
+
+// ─── SWORD SLASH EFFECT ───────────────────────────────────────────────────────
+function slashEffect() {
+  const overlay = document.getElementById('slash-overlay');
+  const line = document.createElement('div');
+  line.className = 'slash-line';
+  overlay.appendChild(line);
+  setTimeout(() => overlay.removeChild(line), 600);
+}
+
+// ─── FIREWORKS ────────────────────────────────────────────────────────────────
+(function initFireworks() {
+  const canvas  = document.getElementById('fireworks');
+  const ctx     = canvas.getContext('2d');
+  let particles = [];
+  let animId    = null;
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const COLORS = ['#ff4fa3','#a855f7','#22d3ee','#fbbf24','#f472b6','#818cf8','#34d399'];
+
+  function createBurst(x, y) {
+    for (let i = 0; i < 60; i++) {
+      const angle  = (Math.PI * 2 / 60) * i + (Math.random() - .5) * .3;
+      const speed  = Math.random() * 5 + 2;
+      particles.push({
+        x, y,
+        vx:   Math.cos(angle) * speed,
+        vy:   Math.sin(angle) * speed,
+        life: 1,
+        decay: Math.random() * .018 + .012,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        size:  Math.random() * 4 + 2,
+        trail: []
+      });
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => {
+      p.trail.push({x: p.x, y: p.y, life: p.life});
+      if (p.trail.length > 6) p.trail.shift();
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.vy += .12; // gravity
+      p.life -= p.decay;
+
+      p.trail.forEach((t, i) => {
+        const a = (i / p.trail.length) * p.life * .5;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, p.size * .5, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = a;
+        ctx.fill();
+      });
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.life;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    if (particles.length > 0) animId = requestAnimationFrame(loop);
+    else animId = null;
+  }
+
+  window.launchFireworks = function() {
+    // 3 bursts
+    const positions = [
+      { x: canvas.width * .25, y: canvas.height * .3 },
+      { x: canvas.width * .75, y: canvas.height * .25 },
+      { x: canvas.width * .5,  y: canvas.height * .2 },
+    ];
+    positions.forEach((pos, i) => {
+      setTimeout(() => createBurst(pos.x, pos.y), i * 180);
+    });
+    if (!animId) animId = requestAnimationFrame(loop);
+  };
+})();
+
+// ─── ENTER KEY ────────────────────────────────────────────────────────────────
+document.getElementById('answer-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') checkAnswer();
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderHearts();
+nextQuestion();
+</script>
+</body>
+</html>
